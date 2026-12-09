@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CS Arena — Informatika choraklik imtihoniga tayyorlov</title>
 <meta name="claude:search" content="Informatika fanidan choraklik imtihonga tayyorlov uchun o'zbek tilidagi interaktiv test sayti: 25 mavzu bo'yicha 509 ta oson, o'rta va qiyin savol, blok-sxema va qurilma rasmlari bilan. O'quvchi tezkor raund, random, imtihon simulyatsiyasi, blits va marafon rejimlarida javob beradi, izoh va real hayotiy misolni ko'radi, xatolarini qayta ishlaydi. Qog'oz rangli fon, qora konturli kartalar, XP va yutuqlar; vizual darslarda jarayon qadamma-qadam ko'rsatiladi.">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5/700.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5/800.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/700.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5/700.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5/800.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/700.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/500.css" media="print" onload="this.media='all'">
 <style>
 :root{
   --paper:#F3EDE2; --card:#FCF9F3; --ink:#1E1B16; --muted:#6B6355; --line:#1E1B16;
@@ -725,7 +725,7 @@ function figShapes(){const L=[["s","Main / End","Boshlanish/tugash"],["d","Integ
   let s="";L.forEach((it,k)=>{const col=k%4,row=k/4|0;const cx=95+col*175,cy=50+row*110;const w=it[0]==="if"?120:140,h=it[0]==="if"?56:38;s+=`<g class="n" data-i="${k}">${shapeSVG(it[0],cx,cy,w,h,it[1])}<text class="sans" x="${cx}" y="${cy+h/2+20}" text-anchor="middle">${esc(it[2])}</text></g>`});return svgWrap(700,230,s)}
 /* --- horizontal flow --- */
 function figFlow(items,hi,cap){
-  const ws=items.map(t=>Math.max(92,tw(t,7.4)+26));const per=items.length>5?Math.ceil(items.length/2):items.length;
+  const ws=items.map(t=>Math.max(92,tw(t,7.4)+26));const per=Math.max(1,items.length>5?Math.ceil(items.length/2):items.length);
   const rows=[];for(let i=0;i<items.length;i+=per)rows.push([i,Math.min(items.length,i+per)]);
   const gap=34,bh=46;let W=0;rows.forEach(([a,b])=>{let s=0;for(let i=a;i<b;i++)s+=ws[i];s+=gap*(b-a-1);W=Math.max(W,s)});W+=40;
   const H=rows.length*bh+(rows.length-1)*44+40+(cap?24:0);let s="";const pos=[];
