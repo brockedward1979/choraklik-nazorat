@@ -221,13 +221,27 @@ body.nouser nav.tabs,body.nouser .hstats{display:none}
 .urow b{display:block;font-size:15px}
 .urow small{color:var(--muted);font-size:12px}
 .urow .tg{margin-left:auto;font-size:11px;font-weight:700;border:1.5px solid var(--line);border-radius:6px;padding:1px 6px;background:#FCEFD3;white-space:nowrap}
-.pin{display:flex;gap:10px;margin:10px 0}
-.pin input{width:54px;height:60px;text-align:center;font-family:var(--mono);font-size:26px;font-weight:700;border:1.5px solid var(--line);border-radius:12px;background:#fff;-webkit-text-security:disc}
+.pinrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+.pin{display:flex;gap:10px}
+.pin input{width:54px;height:60px;text-align:center;font-family:var(--mono);font-size:26px;font-weight:700;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.pinact{display:flex;gap:6px;flex-wrap:wrap}
+.pbtn{border:1.5px solid var(--line);border-radius:9px;background:var(--paper);font-size:13px;font-weight:700;padding:7px 10px;min-height:40px}
+.pbtn:hover{background:#fff}
 .pin input:focus{outline:3px solid #C4502B55}
 .lerr{color:var(--bad);font-weight:700;min-height:22px;font-size:14px}
 .tabs2{display:flex;gap:6px;margin-bottom:12px}
 @media (max-width:900px){.login{grid-template-columns:1fr}.uchip .ux{display:none}}
 @media (max-width:560px){.uchip .un{display:none}.uchip{padding:3px}}
+.scroll{overflow-x:auto}
+table.mt th{cursor:pointer;white-space:nowrap;user-select:none}
+table.mt td{white-space:nowrap}
+table.mt tr.r:hover td{background:#fff;cursor:pointer}
+table.mt td.num{text-align:right;font-family:var(--mono);font-weight:500}
+.gp{display:inline-block;min-width:26px;text-align:center;border:1.5px solid var(--line);border-radius:6px;font-weight:800;font-family:var(--mono)}
+.g5{background:#CDEBD6}.g4{background:#E5ECF8}.g3{background:#FCEFD3}.g2{background:#F8E3E0}
+.tbar{display:grid;grid-template-columns:minmax(0,1fr) 140px 52px;gap:10px;align-items:center;font-size:13.5px;padding:5px 0;border-bottom:1px dashed #d9cfbd}
+.tbar .bar{height:9px;border:1.5px solid var(--line);border-radius:99px;overflow:hidden;background:var(--paper)}
+.tbar .bar i{display:block;height:100%}
 .toasts{position:fixed;right:16px;bottom:16px;display:grid;gap:10px;z-index:90}
 .toast{padding:11px 15px;display:flex;gap:12px;align-items:center;min-width:240px;animation:slideIn .4s}
 .toast .ti{font-size:24px}
@@ -300,6 +314,24 @@ footer{border-top:1.5px solid var(--line);padding:18px 0;font-size:12.5px;color:
     </div>
     <div class="card lcol" id="lgPanel"></div>
   </div>
+</section>
+
+<section class="screen" id="sMentor">
+  <div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap">
+    <div style="flex:1;min-width:240px"><div class="eyebrow">Mentor paneli</div><h1 style="font-size:34px;margin-bottom:4px">O'quvchilar <em>natijalari</em></h1><p class="hint" style="margin:0">Shu kompyuterda ro'yxatdan o'tgan o'quvchilar. Ustun nomini bosib saralang, qatorni bosib batafsil ko'ring: mustaqil ishlash taqvimi, zaif mavzular va qaysi savolda nima deb xato qilgani.</p></div>
+    <button class="btn sm" id="mCsv">📋 Jadvalni nusxalash (Excel uchun)</button>
+    <button class="btn sm" id="mDl">⬇️ CSV yuklab olish</button>
+    <button class="btn sm" id="mOut">⎋ Paneldan chiqish</button>
+  </div>
+  <div class="res-grid" id="mSum" style="margin:18px 0"></div>
+  <div id="mBulk" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 10px"></div>
+  <div class="card" style="padding:0;overflow:hidden"><div class="scroll"><table class="cmp mt" id="mTable" style="margin:0;border:0;border-radius:0"></table></div></div>
+  <h2>Sinf bo'yicha eng qiyin mavzular <small>barcha o'quvchilar javoblari asosida</small></h2>
+  <div class="card" style="padding:16px" id="mTopics"></div>
+  <h2>Sinfda ko'pchilik xato qilayotgan savollar</h2>
+  <div class="card" style="padding:16px" id="mHardQ"></div>
+  <h2>Sozlamalar</h2>
+  <div class="card" style="padding:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="hint">Mentor PIN kodini almashtirish:</span><input class="inp" id="mNewPin" type="password" placeholder="Yangi 6 xonali PIN" inputmode="numeric" maxlength="6" style="max-width:200px;margin:0"><button class="pbtn" data-fshow="mNewPin">👁 Ko'rsatish</button><button class="pbtn" data-fclear="mNewPin">⌫ Tozalash</button><button class="btn sm" id="mSetPin">Saqlash</button></div>
 </section>
 
 <section class="screen" id="sHome">
@@ -770,7 +802,7 @@ function renderFig(f){if(!f)return"";const k=f[0];
 /* ================= NAV ================= */
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.go===id));window.scrollTo(0,0);
   if(id==="sHome")renderHome();if(id==="sMist")renderMist();if(id==="sLessons")renderLessons()}
-function goHome(){stopTimer();show("sHome")}
+function goHome(){if(!ME)return;stopTimer();show("sHome")}
 
 /* ================= HOME ================= */
 function mastered(id){return S.q[id]&&S.q[id].c>0}
@@ -841,7 +873,9 @@ function answer(k){
   S.q[q.id]=rec;if(S.ans>=100)award("hundred");
   if(BY_T[q.t].every(mastered))award("topic");
   if(Z.mode==="marathon"){S.mPos++}
-  Z.log.push({id:q.id,oi,ok});persist();renderHeader();
+  Z.log.push({id:q.id,oi,ok});
+  S.alog=(S.alog||[]);S.alog.push({d:Date.now(),id:q.id,ok:ok?1:0,oi,ms:Math.min(600000,Date.now()-(Z.qStart||Date.now())),m:Z.mode});if(S.alog.length>800)S.alog=S.alog.slice(-800);
+  persist();renderHeader();
   if(Z.mode==="exam"){btns[k].classList.add("picked");$("#nextBtn").disabled=false;beep(true);return}
   beep(ok);
   btns.forEach((b,j)=>{if(Z.order[j]===0)b.classList.add("right");else if(j===k)b.classList.add("wrong")});
@@ -859,8 +893,9 @@ function finish(){
   stopTimer();if(!Z)return;Z.done=true;S.sess=null;save();const L=Z.log,r=L.filter(l=>l.ok).length,w=L.length-r;const p=L.length?Math.round(r/L.length*100):0;
   $("#rMode").textContent=Z.title;$("#rScore").textContent=Z.mode==="blitz"?r+" ta":p+"%";
   $("#rRight").textContent=r;$("#rWrong").textContent=w;$("#rXp").textContent="+"+Z.xp;$("#rCombo").textContent=Z.maxCombo;
-  if(Z.mode==="exam"){const g=grade(L.length?Math.round(r/Z.ids.length*100):0);const pe=Math.round(r/Z.ids.length*100);$("#rScore").textContent=pe+"%";$("#rGrade").style.display="";$("#rGrade").textContent=`Baho: ${g}`;S.bestExam=Math.max(S.bestExam||0,pe);if(g===5)award("exam5")}else $("#rGrade").style.display="none";
+  if(Z.mode==="exam"){const g=grade(L.length?Math.round(r/Z.ids.length*100):0);const pe=Math.round(r/Z.ids.length*100);$("#rScore").textContent=pe+"%";$("#rGrade").style.display="";$("#rGrade").textContent=`Baho: ${g}`;S.bestExam=Math.max(S.bestExam||0,pe);S.exams=(S.exams||[]).concat([{d:Date.now(),p:pe,g,r,n:Z.ids.length}]).slice(-30);if(g===5)award("exam5")}else $("#rGrade").style.display="none";
   if(Z.mode==="blitz"&&r>=12)award("blitz12");
+  S.hist=(S.hist||[]).concat([{d:Date.now(),m:Z.mode,t:Z.title,r,n:Z.mode==="exam"?Z.ids.length:L.length}]).slice(-40);save();
   const pp=Z.mode==="exam"?Math.round(r/Z.ids.length*100):p;
   $("#rMsg").textContent=Z.mode==="blitz"?(r>=12?"Chaqqon fikr! Blits qiroli 👑":"60 soniyada "+r+" ta to'g'ri. Yana urinib ko'ring!"):pp>=86?"A'lo! Imtihonga tayyorsiz 🎉":pp>=71?"Yaxshi natija — xatolarni ishlab, a'loga chiqing.":pp>=56?"Qoniqarli. Vizual darslarni qayta ko'rib chiqing.":"Mavzularni vizual darsdan boshlab takrorlang — keyin qayta urinib ko'ring.";
   $("#fixBtn").style.display=w?"":"none";$("#fixBtn").dataset.ids=L.filter(l=>!l.ok).map(l=>l.id).join(",");
@@ -966,7 +1001,10 @@ function showLogin(){ME=null;Z=null;stopTimer();setUserUI();try{sessionStorage.r
 function renderUList(){const q=ukey($("#lgSearch").value||"");const arr=Object.entries(U.users).filter(([k])=>!q||k.includes(q)).sort((a,b)=>a[1].name.localeCompare(b[1].name));
   $("#uList").innerHTML=(arr.length?arr.map(([k,u])=>`<button class="urow ${LG.sel===k?"on":""}" data-u="${esc(k)}"><span class="av" style="background:${acol(k)}">${esc(initials(u.name))}</span><span><b>${esc(u.name)}</b><small>${u.ans||0} ta javob · ${u.ans?Math.round((u.right||0)/u.ans*100):0}% aniqlik · ${u.xp||0} XP</small></span>${u.sess?`<span class="tg" title="${esc(u.sess)}">⏸ davom ettirish</span>`:""}</button>`).join(""):`<p class="hint">${Object.keys(U.users).length?"Bunday ism topilmadi.":"Hali hech kim ro'yxatdan o'tmagan."}</p>`)
    +`<button class="btn" id="newUserBtn" style="justify-content:center">➕ Yangi o'quvchi</button>`}
-function pinHTML(id){return `<div class="pin" id="${id}">${[0,1,2,3].map(i=>`<input inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="PIN ${i+1}-raqam" data-p="${i}">`).join("")}</div>`}
+function pinHTML(id){return `<div class="pinrow"><div class="pin" id="${id}">${[0,1,2,3].map(i=>`<input type="password" inputmode="numeric" maxlength="1" pattern="[0-9]" autocomplete="off" aria-label="PIN ${i+1}-raqam" data-p="${i}">`).join("")}</div><div class="pinact"><button type="button" class="pbtn" data-pshow="${id}" title="PIN ni ko'rsatish / yashirish">👁 Ko'rsatish</button><button type="button" class="pbtn" data-pclear="${id}" title="PIN ni tozalash">⌫ Tozalash</button></div></div>`}
+function pinToggle(id,btn){const ins=document.querySelectorAll("#"+id+" input");const show=ins[0].type==="password";ins.forEach(i=>i.type=show?"text":"password");btn.textContent=show?"🙈 Yashirish":"👁 Ko'rsatish"}
+function pinClear(id){const ins=document.querySelectorAll("#"+id+" input");ins.forEach(i=>i.value="");ins[0].focus();const e=$("#lErr");if(e)e.textContent=""}
+function fieldBtns(id){return `<div class="pinact" style="margin:-2px 0 6px"><button type="button" class="pbtn" data-fshow="${id}">👁 Ko'rsatish</button><button type="button" class="pbtn" data-fclear="${id}">⌫ Tozalash</button></div>`}
 function pinVal(id){return [...document.querySelectorAll("#"+id+" input")].map(i=>i.value).join("")}
 function renderLgPanel(){const P=$("#lgPanel");
   if(LG.mode==="new"){P.innerHTML=`<div class="lsec">Yangi o'quvchi</div><h3 style="font-family:var(--serif);font-size:24px;margin:4px 0 8px">Ro'yxatdan o'tish</h3>
@@ -996,17 +1034,112 @@ function doCreate(){const name=$("#nName").value.trim().replace(/\s+/g," ");cons
 function enterUser(k){ME=k;loadUser(k);try{sessionStorage.setItem("csarena_me",k)}catch(e){}save();setUserUI();show("sHome");
   if(S.sess&&S.sess.ids)toast("⏸","Tugallanmagan testingiz bor","«Davom ettirish» tugmasini bosing")}
 $("#sLogin").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.pshow){pinToggle(b.dataset.pshow,b);return}if(b.dataset.pclear){pinClear(b.dataset.pclear);return}
+  if(b.dataset.fshow){const f=$("#"+b.dataset.fshow);const sh=f.type==="password";f.type=sh?"text":"password";b.textContent=sh?"🙈 Yashirish":"👁 Ko'rsatish";return}
+  if(b.dataset.fclear){const f=$("#"+b.dataset.fclear);f.value="";f.focus();return}
   if(b.dataset.u){LG.sel=b.dataset.u;LG.mode="login";LG.fails=0;renderUList();renderLgPanel()}
   else if(b.id==="newUserBtn"){LG.mode="new";LG.sel=null;renderUList();renderLgPanel()}
   else if(b.id==="toLogin"||b.id==="cancelSel"){LG.mode="login";LG.sel=null;renderUList();renderLgPanel()}
-  else if(b.id==="loginBtn")doLogin();else if(b.id==="createBtn")doCreate()});
+  else if(b.id==="loginBtn")doLogin();else if(b.id==="createBtn")doCreate();
+  else if(b.id==="mentorBtn")mentorGate();else if(b.id==="mEnter")mentorEnter()});
 $("#lgSearch").addEventListener("input",renderUList);
 $("#lgPanel").addEventListener("input",e=>{const t=e.target;if(t.dataset.p==null)return;t.value=t.value.replace(/\D/g,"").slice(-1);if(t.value&&t.nextElementSibling)t.nextElementSibling.focus();
   if(t.parentElement.id==="pl"&&pinVal("pl").length===4)doLogin()});
 $("#lgPanel").addEventListener("keydown",e=>{const t=e.target;if(t.dataset.p!=null&&e.key==="Backspace"&&!t.value&&t.previousElementSibling){t.previousElementSibling.focus()}
-  if(e.key==="Enter"){if($("#loginBtn"))doLogin();else if($("#createBtn"))doCreate()}});
+  if(e.key==="Enter"){if($("#loginBtn"))doLogin();else if($("#createBtn"))doCreate();else if($("#mEnter"))mentorEnter()}});
+/* ================= MENTOR ================= */
+let MS={sort:"name",dir:1};
+function mentorGate(){const P=$("#lgPanel");const has=!!U.mentor;LG.sel=null;LG.mode="mentor";renderUList();
+  P.innerHTML=`<div class="lsec">👨‍🏫 Mentor</div><h3 style="font-family:var(--serif);font-size:24px;margin:4px 0 8px">${has?"Mentor paneliga kirish":"Mentor PIN kodini o'rnatish"}</h3>
+  <p class="hint">${has?"6 xonali mentor PIN kodini kiriting.":"Birinchi marta: o'zingiz uchun 6 xonali PIN o'ylab toping. Uni o'quvchilarga aytmang."}</p>
+  <input class="inp" id="mPin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off">${fieldBtns("mPin")}${has?"":`<input class="inp" id="mPin2" type="password" inputmode="numeric" maxlength="6" placeholder="PIN ni takrorlang" autocomplete="off">${fieldBtns("mPin2")}`}
+  <div class="lerr" id="lErr"></div><div class="cta"><button class="btn pri" id="mEnter">${has?"Kirish →":"O'rnatish va kirish →"}</button><button class="btn" id="toLogin">Orqaga</button></div>`;setTimeout(()=>$("#mPin").focus(),50)}
+function mentorEnter(){const now=Date.now();if(now<LG.lockUntil){$("#lErr").textContent=`${Math.ceil((LG.lockUntil-now)/1000)} soniya kuting.`;return}
+  const p=$("#mPin").value.trim();if(!/^\d{6}$/.test(p)){$("#lErr").textContent="PIN 6 ta raqam bo'lishi kerak";return}
+  if(!U.mentor){if(p!==$("#mPin2").value.trim()){$("#lErr").textContent="PIN kodlar bir xil emas";return}U.mentor=phash("@mentor",p);saveU()}
+  else if(phash("@mentor",p)!==U.mentor){LG.fails++;$("#mPin").value="";if(LG.fails>=3){LG.lockUntil=Date.now()+60000;LG.fails=0;$("#lErr").textContent="3 marta xato. 1 daqiqa kuting."}else $("#lErr").textContent="PIN noto'g'ri";return}
+  LG.fails=0;try{sessionStorage.setItem("csarena_mentor","1")}catch(e){}openMentor()}
+function stuData(k){let d=BLANK();try{const t=localStorage.getItem(PFX+k);if(t)d=Object.assign(d,JSON.parse(t))}catch(e){}return d}
+const DAY=86400000;const dkey=t=>{const d=new Date(t);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+function activity(d){const L=d.alog||[];const now=Date.now();const days={};L.forEach(a=>{const k=dkey(a.d);days[k]=(days[k]||0)+1});
+  const in7=L.filter(a=>now-a.d<7*DAY),in14=L.filter(a=>now-a.d<14*DAY);const ad7=new Set(in7.map(a=>dkey(a.d))).size,ad14=new Set(in14.map(a=>dkey(a.d))).size;
+  const ms=L.reduce((x,a)=>x+Math.min(a.ms||0,120000),0);const avgS=L.length?Math.round(ms/L.length/1000):null;const fast=L.length?Math.round(L.filter(a=>(a.ms||0)<3000).length/L.length*100):null;
+  const st=ad7>=3?["🟢","Mustaqil ishlayapti","g5"]:ad7>=1?["🟡","Kam ishlayapti","g3"]:L.length?["🔴","Bu hafta ishlamagan","g2"]:["⚪","Hali boshlamagan",""];
+  const last=L.length?L[L.length-1].d:null;const live=last&&now-last<3*60000;
+  return{days,w7:in7.length,ad7,ad14,mins:Math.round(ms/60000),avgS,fast,st,last,live}}
+function stuRows(){return Object.entries(U.users).map(([k,u])=>{const d=stuData(k);const ex=d.exams||[];const last=ex[ex.length-1];const A=activity(d);
+  return{k,name:u.name,ans:d.ans,acc:d.ans?Math.round(d.right/d.ans*100):null,xp:d.xp,best:d.bestExam,lastEx:last?last.p:null,exN:ex.length,mast:Object.values(d.q).filter(x=>x.c>0).length,mist:Object.keys(d.mist).length,
+   sess:d.sess?d.sess.title+" ("+d.sess.log.length+"/"+d.sess.ids.length+")":"",act:A.last||u.last||u.created,ad7:A.ad7,w7:A.w7,mins:A.mins,avgS:A.avgS,fast:A.fast,stN:A.ad7,A,d}})}
+function topicStats(list){return TOPICS.map((_,t)=>{let c=0,w=0;list.forEach(d=>BY_T[t].forEach(i=>{const x=d.q[i];if(x){c+=x.c;w+=x.w}}));return{t,c,w,n:c+w,p:c+w?Math.round(c/(c+w)*100):null}})}
+const fdt=t=>{if(!t)return"—";const d=new Date(t);return String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+const pc=v=>v==null?"—":v+"%";const gp=v=>v==null?"—":`<span class="gp g${grade(v)}">${grade(v)}</span> ${v}%`;
+const pbar=p=>`<span class="bar"><i style="width:${p||0}%;background:${p==null?"transparent":p<56?"var(--bad)":p<71?"var(--gold)":"var(--good)"}"></i></span>`;
+function openMentor(){ME=null;setUserUI();document.body.classList.add("nouser");document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id==="sMentor"));renderMentor();window.scrollTo(0,0)}
+function renderMentor(){const R=stuRows();const act=R.filter(r=>r.ans);
+  const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
+  $("#mSum").innerHTML=[[R.length,"o'quvchi"],[R.filter(r=>r.ad7>=3).length+" / "+R.length,"🟢 bu hafta mustaqil ishlayotganlar (3+ kun)"],[R.filter(r=>!r.w7).length,"🔴 bu hafta umuman ishlamaganlar"],[pc(avg(act.map(r=>r.acc))),"o'rtacha aniqlik"],[pc(avg(R.filter(r=>r.best!=null).map(r=>r.best))),"o'rtacha eng yaxshi imtihon"],[R.filter(r=>r.A.live).length,"hozir test ishlayapti"],[act.reduce((a,r)=>a+r.w7,0),"bu haftadagi javoblar"],[R.reduce((a,r)=>a+r.mist,0),"jami ishlanmagan xatolar"]].map(([b,t])=>`<div class="stat"><b>${b}</b><span>${t}</span></div>`).join("");
+  const C=[["name","O'quvchi"],["stN","Holat (7 kun)"],["w7","Hafta javoblari"],["mins","Jami vaqt"],["ans","Jami javob"],["acc","Aniqlik"],["best","Eng yaxshi imtihon"],["lastEx","Oxirgi imtihon"],["mist","Xatolar"],["fast","Taxminiy javoblar"],["avgS","O'rt. vaqt/savol"],["sess","Tugallanmagan test"],["act","Oxirgi faollik"]];
+  R.sort((a,b)=>{const x=a[MS.sort],y=b[MS.sort];if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return (typeof x==="string"?x.localeCompare(y):x-y)*MS.dir});
+  MS.selSet=MS.selSet||new Set();[...MS.selSet].forEach(k=>{if(!U.users[k])MS.selSet.delete(k)});
+  $("#mBulk").innerHTML=R.length?`<label class="hint" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="mAll" ${MS.selSet.size&&MS.selSet.size===R.length?"checked":""}> Hammasini belgilash</label><span class="hint">Tanlangan: <b>${MS.selSet.size}</b></span><button class="btn sm" id="mDelSel" style="color:var(--bad)" ${MS.selSet.size?"":"disabled"}>🗑 Tanlanganlarni o'chirish</button>`:"";
+  $("#mTable").innerHTML=`<tr><th style="cursor:default">Amal</th>${C.map(([k,h])=>`<th data-sort="${k}">${h}${MS.sort===k?(MS.dir>0?" ▲":" ▼"):""}</th>`).join("")}</tr>`+(R.length?R.map(r=>`<tr class="r" data-stu="${esc(r.k)}"><td data-nostu="1" style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="msel" data-sel="${esc(r.k)}" ${MS.selSet.has(r.k)?"checked":""} aria-label="Tanlash" style="width:18px;height:18px"><button class="pbtn rdel" data-del="${esc(r.k)}" title="O'quvchini o'chirish" style="color:var(--bad)">🗑 O'chirish</button></td><td>${r.A.live?"🟢 ":""}<b>${esc(r.name)}</b></td><td><span class="gp ${r.A.st[2]}" style="padding:0 6px">${r.A.st[0]} ${r.A.st[1]}</span> <span class="hint">${r.ad7} kun</span></td><td class="num">${r.w7}</td><td class="num">${r.mins} daq</td><td class="num">${r.ans}</td><td class="num">${pc(r.acc)}</td><td>${gp(r.best)}</td><td>${gp(r.lastEx)}</td><td class="num">${r.mist}</td><td class="num" style="${r.fast>=30?"color:var(--bad);font-weight:800":""}">${pc(r.fast)}</td><td class="num">${r.avgS==null?"—":r.avgS+" s"}</td><td>${r.sess?"⏸ "+esc(r.sess):"—"}</td><td>${fdt(r.act)}</td></tr>`).join(""):`<tr><td colspan="14" class="hint">Hali o'quvchilar yo'q.</td></tr>`);
+  const ts=topicStats(R.map(r=>r.d)).filter(x=>x.n).sort((a,b)=>a.p-b.p);
+  $("#mTopics").innerHTML=ts.length?ts.map(x=>`<div class="tbar"><span>${x.t+1}. ${esc(TOPICS[x.t])} <span class="hint">(${x.n} javob)</span></span>${pbar(x.p)}<b style="text-align:right">${x.p}%</b></div>`).join(""):`<p class="hint">Hali javoblar yo'q.</p>`;
+  // class-wide hardest questions
+  const qc={};R.forEach(r=>Object.entries(r.d.mist).forEach(([id,m])=>{qc[id]=qc[id]||{n:0,who:[]};qc[id].n+=m.n;qc[id].who.push(r.name.split(" ")[0])}));
+  const hq=Object.entries(qc).sort((a,b)=>b[1].who.length-a[1].who.length||b[1].n-a[1].n).slice(0,12);
+  $("#mHardQ").innerHTML=hq.length?`<ul class="rlist">${hq.map(([id,x])=>`<li style="background:var(--bad-bg)"><b>${x.who.length} o'quvchi</b> xato qilgan: ${esc(QS[id].q)}<br><span class="hint">${esc(TOPICS[QS[id].t])} · to'g'ri javob: <b style="color:var(--good)">${esc(QS[id].o[0])}</b> · ${esc(x.who.join(", "))}</span></li>`).join("")}</ul>`:`<p class="hint">Hali xatolar yo'q.</p>`}
+function heat(A){let s="";const now=new Date();now.setHours(0,0,0,0);for(let i=27;i>=0;i--){const t=now.getTime()-i*DAY;const n=A.days[dkey(t)]||0;const c=n===0?"#EAE2D3":n<10?"#B9DFC4":n<30?"#6FBF8A":"#2E7A4E";const d=new Date(t);s+=`<span title="${d.getDate()}.${d.getMonth()+1}: ${n} ta javob" style="width:22px;height:22px;border-radius:5px;border:1.5px solid var(--line);background:${c};display:inline-block"></span>`}return `<div style="display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 4px">${s}</div><p class="hint" style="margin:0 0 14px">Oxirgi 28 kun · har kvadrat — bir kun · rang qancha to'q — shuncha ko'p javob</p>`}
+function openStudent(k){const u=U.users[k],d=stuData(k);const A=activity(d);const ts=topicStats([d]);const ex=(d.exams||[]).slice().reverse(),hs=(d.hist||[]).slice().reverse().slice(0,15);
+  const lv=[1,2,3].map(l=>{let c=0,w=0;Object.entries(d.q).forEach(([id,x])=>{if(QS[id].lv===l){c+=x.c;w+=x.w}});return{l,c,w,p:c+w?Math.round(c/(c+w)*100):null}});
+  const weak=ts.filter(x=>x.n&&x.p<71).sort((a,b)=>a.p-b.p).slice(0,4);
+  const mist=Object.entries(d.mist).sort((a,b)=>QS[a[0]].t-QS[b[0]].t||b[1].n-a[1].n);
+  const byT={};mist.forEach(([id,m])=>{(byT[QS[id].t]=byT[QS[id].t]||[]).push([id,m])});
+  const log=(d.alog||[]).slice(-40).reverse();
+  $("#lBox").innerHTML=`<button class="iconbtn mclose" id="lClose" aria-label="Yopish">✕</button><div class="eyebrow">O'quvchi</div><h3>${esc(u.name)}</h3>
+  <p style="margin:0 0 12px"><span class="gp ${A.st[2]}" style="padding:2px 8px">${A.st[0]} ${A.st[1]}</span> ${A.live?`<span class="gp g5" style="padding:2px 8px">🟢 hozir test ishlayapti</span>`:""} <span class="hint">oxirgi faollik: ${fdt(A.last)}</span></p>
+  <div class="res-grid" style="margin:10px 0 16px"><div class="stat"><b>${A.ad7} / ${A.ad14}</b><span>faol kunlar: 7 / 14 kunda</span></div><div class="stat"><b>${A.mins} daq</b><span>jami ishlagan vaqt · bu hafta ${A.w7} javob</span></div><div class="stat"><b>${d.ans}</b><span>javob · ${pc(d.ans?Math.round(d.right/d.ans*100):null)} aniqlik</span></div><div class="stat"><b>${d.bestExam==null?"—":d.bestExam+"%"}</b><span>eng yaxshi imtihon</span></div></div>
+  <div class="lsec">📅 Mustaqil ishlash taqvimi</div>${heat(A)}
+  <div class="lsec">🎯 Javob berish sifati</div><div class="res-grid" style="margin:4px 0 6px"><div class="stat"><b>${A.avgS==null?"—":A.avgS+" s"}</b><span>o'rtacha vaqt / savol</span></div><div class="stat"><b style="${A.fast>=30?"color:var(--bad)":""}">${pc(A.fast)}</b><span>3 soniyadan tez javoblar (taxmin)</span></div><div class="stat"><b>${Object.keys(d.mist).length}</b><span>ishlanmagan xato</span></div><div class="stat"><b>${d.fixed||0}</b><span>xatoni o'zi tuzatgan</span></div></div>
+  <p class="hint" style="margin:0 0 14px">${A.fast>=30?"⚠️ Ko'p javoblar 3 soniyadan tez berilgan — o'quvchi savolni o'qimay, taxmin qilib bosayotgan bo'lishi mumkin.":"Taxminiy javoblar ulushi 30% dan oshsa — o'quvchi savollarni o'qimay bosayotgan bo'lishi mumkin."}</p>
+  <div class="lsec">Qiyinlik bo'yicha</div><div style="margin-bottom:14px">${lv.map(x=>`<div class="tbar"><span>${DIFF[x.l][0]} <span class="hint">(${x.c+x.w} javob)</span></span>${pbar(x.p)}<b style="text-align:right">${pc(x.p)}</b></div>`).join("")}</div>
+  ${weak.length?`<div class="errbox"><b>⚠️ Eng zaif mavzular:</b> ${weak.map(x=>`${x.t+1}. ${esc(TOPICS[x.t])} (${x.p}%)`).join(" · ")}</div>`:""}
+  <div class="lsec">Mavzular bo'yicha aniqlik</div><div style="margin-bottom:16px">${ts.map(x=>`<div class="tbar"><span>${x.t+1}. ${esc(TOPICS[x.t])} <span class="hint">${x.n?"("+x.c+"/"+x.n+")":""}</span></span>${pbar(x.p)}<b style="text-align:right">${pc(x.p)}</b></div>`).join("")}</div>
+  <div class="lsec">❌ Qayerda xato qilyapti — mavzular bo'yicha</div>${mist.length?Object.entries(byT).map(([t,arr])=>`<details class="card rv" style="margin-bottom:8px"><summary><span class="mk" style="background:var(--bad)">${arr.length}</span><span>${+t+1}. ${esc(TOPICS[t])}</span></summary><div class="body">${arr.map(([id,m])=>`<div class="info" style="background:#fff"><p style="font-weight:600">${esc(QS[id].q)} <span class="pill ${DIFF[QS[id].lv][1]}" style="font-size:11px;padding:0 6px">${DIFF[QS[id].lv][0]}</span> <span class="hint">${m.n} marta xato</span></p><p class="ans">Tanlagan javobi: <s>${esc(m.last||"—")}</s><br>To'g'ri javob: <b>${esc(QS[id].o[0])}</b></p></div>`).join("")}</div></details>`).join(""):`<p class="hint">Ishlanmagan xato yo'q.</p>`}
+  <div class="lsec" style="margin-top:14px">Imtihon simulyatsiyalari</div>${ex.length?`<table class="cmp"><tr><th>Sana</th><th>Natija</th><th>To'g'ri</th></tr>${ex.map(e=>`<tr><td>${fdt(e.d)}</td><td>${gp(e.p)}</td><td>${e.r}/${e.n}</td></tr>`).join("")}</table>`:`<p class="hint">Hali imtihon ishlanmagan.</p>`}
+  <div class="lsec">Yakunlangan testlar</div>${hs.length?`<table class="cmp"><tr><th>Sana</th><th>Rejim</th><th>Natija</th></tr>${hs.map(h=>`<tr><td>${fdt(h.d)}</td><td>${esc(h.t)}</td><td>${h.r}/${h.n}</td></tr>`).join("")}</table>`:`<p class="hint">Yakunlangan test yo'q.</p>`}
+  <div class="lsec">Oxirgi 40 ta javob</div>${log.length?`<div class="scroll"><table class="cmp"><tr><th>Vaqt</th><th></th><th>Savol</th><th>Mavzu</th><th>Sarflangan</th></tr>${log.map(a=>`<tr><td>${fdt(a.d)}</td><td>${a.ok?"✅":"❌"}</td><td style="white-space:normal;min-width:240px">${esc(QS[a.id].q)}${a.ok?"":`<br><span class="hint">tanladi: ${esc(QS[a.id].o[a.oi])}</span>`}</td><td>${a.id!=null?QS[a.id].t+1:""}</td><td style="${a.ms<3000?"color:var(--bad);font-weight:700":""}">${Math.round(a.ms/1000)} s</td></tr>`).join("")}</table></div>`:`<p class="hint">Javoblar yozuvi yo'q (bu funksiya qo'shilgandan keyingi javoblar ko'rinadi).</p>`}
+  <div class="lsec">Boshqaruv</div><div class="cta" style="align-items:center"><input class="inp" id="sNewPin" type="password" placeholder="Yangi 4 xonali PIN" inputmode="numeric" maxlength="4" style="max-width:200px;margin:0"><button class="pbtn" data-fshow="sNewPin">👁 Ko'rsatish</button><button class="btn sm" id="sPinBtn" data-k="${esc(k)}">🔑 PIN ni tiklash</button><button class="btn sm" id="sDelBtn" data-k="${esc(k)}" style="color:var(--bad)">🗑 Profilni o'chirish</button></div>`;
+  $("#lModal").classList.add("on");document.body.style.overflow="hidden";$("#lModal").scrollTop=0}
+function csvText(sep){const R=stuRows();const h=["O'quvchi","Holat","Faol kunlar (7)","Hafta javoblari","Jami vaqt (daq)","Taxminiy javoblar %","Javoblar","Aniqlik %","Eng yaxshi imtihon %","Baho","Oxirgi imtihon %","Imtihonlar soni","O'zlashtirilgan","Xatolar","XP","Oxirgi faollik",...TOPICS.map((t,i)=>(i+1)+"-mavzu %")];
+  const q=v=>{v=v==null?"":String(v);return /[",;\t\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  return [h,...R.map(r=>[r.name,r.A.st[1],r.ad7,r.w7,r.mins,r.fast,r.ans,r.acc,r.best,r.best==null?"":grade(r.best),r.lastEx,r.exN,r.mast,r.mist,r.xp,fdt(r.act),...topicStats([r.d]).map(x=>x.p)])].map(row=>row.map(q).join(sep)).join("\n")}
+$("#sMentor").addEventListener("click",e=>{const fb=e.target.closest("[data-fshow],[data-fclear]");if(fb){const f=$("#"+(fb.dataset.fshow||fb.dataset.fclear));if(fb.dataset.fshow){const sh=f.type==="password";f.type=sh?"text":"password";fb.textContent=sh?"🙈 Yashirish":"👁 Ko'rsatish"}else{f.value="";f.focus()}return}const th=e.target.closest("th[data-sort]");if(th){const k=th.dataset.sort;MS.dir=MS.sort===k?-MS.dir:(k==="name"?1:-1);MS.sort=k;renderMentor();return}
+  const cb=e.target.closest("input.msel");if(cb){cb.checked?MS.selSet.add(cb.dataset.sel):MS.selSet.delete(cb.dataset.sel);renderMentor();return}
+  if(e.target.id==="mAll"){const all=Object.keys(U.users);MS.selSet=e.target.checked?new Set(all):new Set();renderMentor();return}
+  const db=e.target.closest("button[data-del]");if(db){const k=db.dataset.del;if(!db.dataset.c){db.dataset.c=1;db.textContent="⚠️ Tasdiqlash";setTimeout(()=>{if(db.isConnected){delete db.dataset.c;db.textContent="🗑 O'chirish"}},4000);return}delStudents([k]);return}
+  const bd=e.target.closest("#mDelSel");if(bd){if(!bd.dataset.c){bd.dataset.c=1;bd.textContent=`⚠️ ${MS.selSet.size} ta o'quvchi o'chirilsinmi? Yana bosing`;setTimeout(()=>{if(bd.isConnected){delete bd.dataset.c;bd.textContent="🗑 Tanlanganlarni o'chirish"}},4000);return}delStudents([...MS.selSet]);return}
+  if(e.target.closest("[data-nostu]"))return;
+  const tr=e.target.closest("tr[data-stu]");if(tr){openStudent(tr.dataset.stu);return}
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="mOut"){try{sessionStorage.removeItem("csarena_mentor")}catch(e){}showLogin()}
+  else if(b.id==="mCsv"){const t=csvText("\t");(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("📋","Jadval nusxalandi","Excel yoki Google Sheets ga Ctrl+V qiling")).catch(()=>toast("⚠️","Nusxalab bo'lmadi","CSV yuklab olish tugmasini ishlating"))}
+  else if(b.id==="mDl"){try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csvText(";")],{type:"text/csv"}));a.download="CS_Arena_natijalar.csv";document.body.appendChild(a);a.click();a.remove()}catch(e){toast("⚠️","Yuklab bo'lmadi","Nusxalash tugmasini ishlating")}}
+  else if(b.id==="mSetPin"){const p=$("#mNewPin").value.trim();if(!/^\d{6}$/.test(p))return toast("⚠️","PIN 6 ta raqam bo'lishi kerak","");U.mentor=phash("@mentor",p);saveU();$("#mNewPin").value="";toast("🔑","Mentor PIN almashtirildi","")}});
+$("#lModal").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.fshow){const f=$("#"+b.dataset.fshow);const sh=f.type==="password";f.type=sh?"text":"password";b.textContent=sh?"🙈 Yashirish":"👁 Ko'rsatish";return}
+  if(b.id==="sPinBtn"){const p=$("#sNewPin").value.trim();if(!/^\d{4}$/.test(p))return toast("⚠️","PIN 4 ta raqam bo'lishi kerak","");U.users[b.dataset.k].pin=phash(b.dataset.k,p);saveU();toast("🔑","PIN tiklandi",U.users[b.dataset.k].name+" uchun yangi PIN: "+p)}
+  if(b.id==="sDelBtn"){if(!b.dataset.c){b.dataset.c=1;b.textContent="⚠️ Rostdan o'chirilsinmi? Yana bosing";return}closeLesson();delStudents([b.dataset.k])}});
+function delStudents(keys){const names=keys.map(k=>U.users[k]&&U.users[k].name).filter(Boolean);keys.forEach(k=>{delete U.users[k];try{localStorage.removeItem(PFX+k)}catch(e){}if(MS.selSet)MS.selSet.delete(k)});saveU();renderMentor();
+  toast("🗑",names.length===1?names[0]+" o'chirildi":names.length+" ta o'quvchi o'chirildi","Natijalari va xatolari ham o'chirildi")}
+try{if(window.top!==window)$("#mDl").style.display="none"}catch(e){$("#mDl").style.display="none"}
+/* yashirin kirish: logotipni 5 marta tez bosish, Ctrl+Shift+M yoki manzil oxiriga #mentor */
+let secret={n:0,t:0};
+function secretMentor(){if(Z&&!Z.done)persist();Z=null;stopTimer();if($("#lModal").classList.contains("on"))closeLesson();showLogin();mentorGate()}
+$("#homeBtn").addEventListener("click",()=>{const now=Date.now();if(now-secret.t>2500)secret.n=0;secret.t=now;if(++secret.n>=5){secret.n=0;secretMentor()}});
+document.addEventListener("keydown",e=>{if(e.ctrlKey&&e.shiftKey&&(e.key==="M"||e.key==="m"||e.code==="KeyM")){e.preventDefault();secretMentor()}});
 $("#userBtn").onclick=()=>{if(Z&&!Z.done)persist();showLogin();toast("👋","Profildan chiqildi","Testingiz saqlandi")};
-(function boot(){let k=null;try{k=sessionStorage.getItem("csarena_me")}catch(e){}if(k&&U.users[k])enterUser(k);else showLogin()})();
+(function boot(){let k=null,m=null;try{k=sessionStorage.getItem("csarena_me");m=sessionStorage.getItem("csarena_mentor")}catch(e){}if(m&&U.mentor)openMentor();else if(location.hash==="#mentor"){showLogin();mentorGate()}else if(k&&U.users[k])enterUser(k);else showLogin()})();
 </script>
 </body>
 </html>
